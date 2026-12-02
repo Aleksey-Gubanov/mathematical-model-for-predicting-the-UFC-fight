@@ -854,9 +854,9 @@ class PaymentDialog(QDialog):
         # Fallback, если сервер недоступен
         if not tariffs_data:
             tariffs_data = {
-                "500": {"predictions": 500, "days": 60},
-                "1000": {"predictions": 1000, "days": 150},
-                "1500": {"predictions": 1500, "days": 365},
+                "500": {"predictions": 100, "days": 60},
+                "1000": {"predictions": 200, "days": 150},
+                "1500": {"predictions": 350, "days": 365},
             }
 
         colors = ["#667eea", "#764ba2", "#ff9800"]
