@@ -1,0 +1,15 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Устанавливаем только нужные для бота пакеты
+RUN pip install --no-cache-dir \
+    aiogram~=3.15 \
+    aiohttp \
+    python-dotenv==1.0.1
+
+COPY clients/telegram_bot.py ./clients/telegram_bot.py
+
+ENV PYTHONUNBUFFERED=1
+
+CMD ["python", "clients/telegram_bot.py"]

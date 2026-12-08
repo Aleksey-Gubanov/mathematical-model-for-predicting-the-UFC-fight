@@ -44,6 +44,19 @@ services:
     networks:
       - mma_network
 
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile.bot
+    container_name: mma_bot
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - api
+    networks:
+      - mma_network
+
 volumes:
   postgres_data:
 
