@@ -19,6 +19,7 @@ from datetime import datetime, date
 from pathlib import Path
 
 import aiohttp
+import socket
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart, Command
 from aiogram.types import (Message, CallbackQuery, InlineKeyboardButton,
@@ -733,7 +734,9 @@ async def wait_payment(msg: Message, transaction_id: str, amount: float,
 async def main():
     if not BOT_TOKEN:
         raise SystemExit("❌ Нет TELEGRAM_BOT_TOKEN в .env")
-    bot = Bot(token=BOT_TOKEN)
+    connector = aiohttp.TCPConnector(family=socket.AF_INET)
+    session = aiohttp.ClientSession(connector=connector)
+    bot = Bot(token=BOT_TOKEN, session=session)
     await bot.delete_webhook(drop_pending_updates=True)
     print("🤖 Бот запускается (polling)...")
     await dp.start_polling(bot)
