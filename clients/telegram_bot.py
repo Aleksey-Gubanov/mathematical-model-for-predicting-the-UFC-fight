@@ -76,6 +76,26 @@ TEXT = {
         "months": ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
                    "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
         "weekdays": ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
+        "accept_btn": "✅ Принимаю",
+        "about_btn": "📖 О программе",
+        "about_full": ("🥊 <b>MMA Predictor AI</b> — математическая модель прогнозирования боёв MMA/UFC.\n\n"
+                       "<b>📊 Как работает:</b>\n"
+                       "• Математическое ядро анализирует статистику бойцов (70+ признаков)\n"
+                       "• Вероятностный расчёт исхода боя\n"
+                       "• ИИ-арбитр независимо проверяет результат модели\n"
+                       "• Букмекерские коэффициенты для оценки валуйности\n"
+                       "• Модель непрерывно обучается на новых боях (глобальное обучение)\n\n"
+                       "<b>🎯 Режимы:</b>\n"
+                       "• <b>Прогноз</b> — анализ будущего боя (математика → ИИ → букмекеры → вердикт)\n"
+                       "• <b>Обучение 2a</b> — дообучение модели на историческом периоде\n"
+                       "• <b>Обучение 2b</b> — проверка точности модели на прошедших боях\n\n"
+                       "<b>💰 Тарифы:</b>\n"
+                       "• 10 ₽ — 100 прогнозов / 60 дней\n"
+                       "• 20 ₽ — 200 прогнозов / 150 дней\n"
+                       "• 30 ₽ — 350 прогнозов / 365 дней (1 год)\n\n"
+                       "<b>⚠️ Дисклеймер:</b>\n"
+                       "Прогнозы носят информационный характер и не являются гарантией результата. Модель даёт рекомендации на основе математики и статистики, но исход боя зависит от множества факторов.\n\n"
+                       "Нажимая «Принимаю», вы подтверждаете, что понимаете принцип работы сервиса и принимаете ответственность за свои решения."),
     },
     "en": {
         "hello_new": "🥊 Welcome to MMA Predictor AI!\nAccount created, {} free predictions credited.",
@@ -116,6 +136,26 @@ TEXT = {
         "months": ["January", "February", "March", "April", "May", "June",
                    "July", "August", "September", "October", "November", "December"],
         "weekdays": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+        "accept_btn": "✅ I Accept",
+        "about_btn": "📖 About",
+        "about_full": ("🥊 <b>MMA Predictor AI</b> — mathematical model for MMA/UFC fight prediction.\n\n"
+                       "<b>📊 How it works:</b>\n"
+                       "• Mathematical core analyzes fighter statistics (70+ features)\n"
+                       "• Probabilistic outcome calculation\n"
+                       "• AI arbiter independently verifies model results\n"
+                       "• Bookmaker odds for value assessment\n"
+                       "• Model continuously learns from new fights (global training)\n\n"
+                       "<b>🎯 Modes:</b>\n"
+                       "• <b>Predict</b> — analyze future fight (math → AI → bookmakers → verdict)\n"
+                       "• <b>Training 2a</b> — retrain model on historical period\n"
+                       "• <b>Training 2b</b> — check model accuracy on past fights\n\n"
+                       "<b>💰 Plans:</b>\n"
+                       "• 10 ₽ — 100 predictions / 60 days\n"
+                       "• 20 ₽ — 200 predictions / 150 days\n"
+                       "• 30 ₽ — 350 predictions / 365 days (1 year)\n\n"
+                       "<b>⚠️ Disclaimer:</b>\n"
+                       "Predictions are for informational purposes only and do not guarantee results. The model provides recommendations based on mathematics and statistics, but fight outcomes depend on many factors.\n\n"
+                       "By clicking \"I Accept\", you confirm that you understand how the service works and accept responsibility for your decisions."),
     },
 }
 
@@ -126,7 +166,7 @@ MENU = ReplyKeyboardMarkup(
     keyboard=[
         [KeyboardButton(text="🎯 Прогноз"), KeyboardButton(text="💳 Баланс")],
         [KeyboardButton(text="📚 Обучение 2a"), KeyboardButton(text="🔍 Обучение 2b")],
-        [KeyboardButton(text="💰 Пополнить"), KeyboardButton(text="❓ Справка")],
+        [KeyboardButton(text="💰 Пополнить"), KeyboardButton(text="📖 О программе")],
     ],
     resize_keyboard=True,
 )
@@ -135,8 +175,8 @@ BTN_BALANCE = "💳 Баланс"
 BTN_TRAIN2A = "📚 Обучение 2a"
 BTN_TRAIN2B = "🔍 Обучение 2b"
 BTN_TOPUP = "💰 Пополнить"
-BTN_HELP = "❓ Справка"
-MENU_TEXTS = {BTN_PREDICT, BTN_BALANCE, BTN_TRAIN2A, BTN_TRAIN2B, BTN_TOPUP, BTN_HELP}
+BTN_ABOUT = "📖 О программе"
+MENU_TEXTS = {BTN_PREDICT, BTN_BALANCE, BTN_TRAIN2A, BTN_TRAIN2B, BTN_TOPUP, BTN_ABOUT}
 
 # Состояния диалогов (2a: ввод периода/года; 2b: выбор боёв)
 STATE: dict = {}
@@ -212,27 +252,52 @@ async def cmd_start(message: Message):
         try:
             data = await fetch_status(session, device_id)
             is_new = not data.get("exists", False)
-            if is_new:
-                async with session.post(f"{API_URL}/api/register", json={
-                    "device_id": device_id,
-                    "language": lang_of(message),
-                    "disclaimer_accepted": True,
-                }) as r:
-                    await r.json()
-                data = await fetch_status(session, device_id)
         except Exception:
             await message.answer(t["err"])
             return
-    balance = data.get("balance", 0)
-    await message.answer(
-        t["hello_new"].format(balance) if is_new else t["hello_old"].format(balance),
-        reply_markup=MENU)
 
+    if is_new:
+        # Новый пользователь: показываем описание + кнопку «Принимаю»
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text=t["accept_btn"], callback_data="accept_disclaimer")]
+        ])
+        await message.answer(t["about_full"], parse_mode="HTML", reply_markup=kb)
+    else:
+        # Существующий пользователь: сразу приветствие + меню
+        balance = data.get("balance", 0)
+        await message.answer(t["hello_old"].format(balance), reply_markup=MENU)
+
+
+@dp.callback_query(F.data == "accept_disclaimer")
+async def cb_accept_disclaimer(callback: CallbackQuery):
+    t = TEXT[lang_of(callback)]
+    device_id = device_id_of(callback)
+    await callback.answer()
+
+    async with aiohttp.ClientSession() as session:
+        try:
+            async with session.post(f"{API_URL}/api/register", json={
+                "device_id": device_id,
+                "language": lang_of(callback),
+                "disclaimer_accepted": True,
+            }) as r:
+                await r.json()
+            data = await fetch_status(session, device_id)
+        except Exception:
+            await callback.message.answer(t["err"])
+            return
+
+    # Убираем инлайн-кнопку «Принимаю», показываем приветствие + постоянное меню
+    try:
+        await callback.message.edit_reply_markup(reply_markup=None)
+    except Exception:
+        pass
+    balance = data.get("balance", 0)
+    await callback.message.answer(t["hello_new"].format(balance), reply_markup=MENU)
 
 @dp.message(Command("status"))
 async def cmd_status(message: Message):
     await show_status(message)
-
 
 @dp.message(Command("help"))
 async def cmd_help(message: Message):
@@ -262,9 +327,10 @@ async def btn_balance(message: Message):
     await show_status(message)
 
 
-@dp.message(F.text == BTN_HELP)
-async def btn_help(message: Message):
-    await cmd_help(message)
+@dp.message(F.text == BTN_ABOUT)
+async def btn_about(message: Message):
+    await message.answer(TEXT[lang_of(message)]["about_full"],
+                         parse_mode="HTML", reply_markup=MENU)
 
 
 # ============================================================================
