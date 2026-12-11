@@ -7,9 +7,6 @@
 ## 🎯 Цель проекта
 
 Превратить локальную модель в коммерческий SaaS-сервис:
-## 🎯 Цель проекта
-
-Превратить локальную модель в коммерческий SaaS-сервис:
 - **Тарифы:** Актуальные тарифы и цены — через кнопку «💰 Пополнить» в любом клиенте (динамически с сервера)
 - **Триал:** 20 бесплатных прогнозов при регистрации
 - **Оплата:** Переводом по СБП на указанный в приложении номер (поддерживается любой банк с системой СБП)
@@ -38,9 +35,10 @@
 - Bridge-архитектура: subprocess-изоляция ядра от серверного процесса
 
 ### Клиенты
-- **Веб-интерфейс** (`server/mobile_client.html`) — 3 рабочих режима: прогноз, обучение 2a, бэктест 2b
-- **Desktop-клиент (Windows)** — готов (PyQt6, сборка `.exe` в `dist/`)
-- **Telegram-бот** — в разработке (aiogram 3.x)
+
+- 📱 **Telegram-бот** — [t.me/mma_ai_client_bot](https://t.me/mma_ai_client_bot) (aiogram 3.x, polling, оплата через СБП)
+- 🌐 **Веб-клиент** — [201-51-30-5.nip.io/mobile_client.html](https://201-51-30-5.nip.io/mobile_client.html) (прогноз, обучение 2a/2b, статус, пополнение)
+- 💻 **Desktop-клиент (Windows)** — [скачать EXE](https://github.com/Aleksey-Gubanov/mathematical-model-for-predicting-the-UFC-fight/releases/download/v55.7/MMA.Predictor.AI.exe) (PyQt6, не требует установки Python)
 
 ---
 ## 💰 Управление тарифами
@@ -59,7 +57,7 @@
 - ✅ Деплой на сервер (`git pull` + `docker compose up -d --build api`)
 - ✅ Проверка эндпоинта `/api/pay/tariffs`
 
-**Все клиенты** (Desktop EXE, Telegram-бот, веб) читают тарифы динамически с сервера через эндпоинт `/api/pay/tariffs`. Описание в `about_full` (Telegram) и `ABOUT_TEXT` (Desktop) ссылается на кнопку «Пополнить», которая загружает актуальные цены.
+**Все клиенты** (Desktop EXE, Telegram-бот, веб) читают тарифы динамически с сервера через эндпоинт `/api/pay/tariffs`. Описание в `about_full` (Telegram) и `ABOUT_TEXT` (Desktop и веб) ссылается на кнопку «💰 Пополнить», которая загружает актуальные цены.
 
 ---
 
@@ -121,16 +119,17 @@ mma_predictor/
 ├── fighters_ids_manager.py # База ID бойцов
 ├── mystic_calculator.py # Мистические факторы (дата рождения × дата боя)
 ├── dataset_audit.py # Аудит датасета
+├── tariff_manager.py # Единый источник тарифов (обновляет README, desktop_app.py, деплой)
 ├── requirements.txt # Зависимости Python
 ├── pyproject.toml # Метаданные проекта
 │
 ├── server/ # FastAPI сервер (SaaS-ядро)
-│ ├── main.py # Эндпоинты + SSE-стриминг
+│ ├── main.py # Эндпоинты + SSE-стриминг + раздача mobile_client.html
 │ ├── model_adapter.py # Обёртка над bridge
 │ ├── engine_pool.py # Singleton-пул движков
 │ ├── database.py # SQLAlchemy: users, licenses, predictions, payments
 │ ├── license_manager.py # HMAC-ключи, балансы, триал
-│ └── mobile_client.html # Веб-интерфейс (3 режима)
+│ └── mobile_client.html # Веб-клиент: прогноз/обучение/статус/оплата, единое описание с десктопом
 │
 ├── clients/ # Тонкие клиенты (Desktop PyQt6)
 ├── dataset/ # Датасет боёв (публичный)
@@ -169,7 +168,7 @@ python mma_predictor.py
 bash
 
 12
-Открыть: http://localhost:8000 → server/mobile_client.html
+Публичный URL веб-клиента: https://201-51-30-5.nip.io/mobile_client.html
 4. Desktop-клиент (Windows):
 Запустить готовый .exe из папки dist/ или выполнить python clients/desktop_app.py
 📈 Режимы работы
@@ -183,9 +182,13 @@ CLI (mma_predictor.py)
 3d — статус весов и файлов
 0 — ВЫХОД: сохраняет pending_buffer.json
 Веб (server/mobile_client.html)
-Вкладки: Прогноз | Обучение 2a | Обучение 2b | Статус
+Вкладки: Прогноз | Обучение 2a | Обучение 2b | Статус | 💰 Пополнить
 SSE-стриминг этапов в реальном времени
 Карточки боёв с деталями (прогноз %, факт, вердикт)
+Автогенерация device_id через localStorage
+Экран согласия при первом заходе + регистрация через /api/register
+Единое описание «О программе» с десктопом, динамические тарифы с сервера
+Оплата через СБП с автоожиданием перевода
 
 Основные компоненты
 math_engine.py (81,4 KB)
