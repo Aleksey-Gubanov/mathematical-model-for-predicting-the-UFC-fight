@@ -17,7 +17,7 @@ from typing import Optional, List
 from fastapi import FastAPI, Depends, HTTPException, Request
 from pydantic import BaseModel
 from datetime import datetime
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
@@ -127,6 +127,16 @@ def startup():
     print("✅ База данных инициализирована.")
 
 # --- Эндпоинты ---
+@app.get("/mobile_client.html", response_class=HTMLResponse)
+async def serve_mobile_client():
+    """Возвращает HTML-файл веб-клиента."""
+    html_path = os.path.join(os.path.dirname(__file__), "mobile_client.html")
+    if not os.path.exists(html_path):
+        raise HTTPException(status_code=404, detail="mobile_client.html not found")
+    with open(html_path, "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+
 @app.post("/api/register")
 def api_register(req: RegisterRequest, db: Session = Depends(get_db)):
     return register_user(db, req.device_id, req.email, req.language, req.disclaimer_accepted)

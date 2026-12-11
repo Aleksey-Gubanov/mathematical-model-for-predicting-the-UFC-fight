@@ -234,7 +234,7 @@
         </div>
         <div class="user-bar">
             <label>Device ID:</label>
-            <input type="text" id="device-id" value="TEST_USER_001" readonly>
+            <input type="text" id="device-id" readonly>
         </div>
     </div>
 
@@ -326,7 +326,17 @@
         event.target.classList.add('active');
         document.getElementById('tab-' + tabName).classList.add('active');
     }
-    function getDeviceId() { return document.getElementById('device-id').value; }
+    function getDeviceId() {
+        let id = localStorage.getItem('mma_device_id');
+        if (!id) {
+            id = 'web_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('mma_device_id', id);
+        }
+        document.getElementById('device-id').value = id;
+        return id;
+    }
+    // Инициализация при загрузке страницы
+    document.addEventListener('DOMContentLoaded', getDeviceId);
 
     async function loadCard() {
         const date = document.getElementById('predict-date').value;
